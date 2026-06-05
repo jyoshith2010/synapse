@@ -42,7 +42,10 @@ const finish = async () => {
     customSubjects: customSubj,
   }
   if (user?.uid) {
-    await saveOnboardingData(user.uid, profileData)
+    const result = await saveOnboardingData(user.uid, profileData)
+    if (!result.success) {
+      console.error('Failed to save onboarding data:', result.error)
+    }
   }
   onComplete(profileData)
 }

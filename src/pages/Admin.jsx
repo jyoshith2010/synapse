@@ -91,12 +91,20 @@ export default function Admin({ onBack }) {
   const [newTopicName, setNewTopicName] = useState('')
 
   useEffect(() => {
-    const savedTests = JSON.parse(localStorage.getItem('synapse_mock_tests') || '[]')
-    setMockTests(savedTests)
+    try {
+      const savedTests = JSON.parse(localStorage.getItem('synapse_mock_tests') || '[]')
+      setMockTests(savedTests)
+    } catch (err) {
+      console.warn('Failed to parse mock tests from localStorage:', err)
+    }
     
-    const savedSyllabi = JSON.parse(localStorage.getItem('synapse_admin_syllabi') || 'null')
-    if (savedSyllabi) {
-      setSyllabi(savedSyllabi)
+    try {
+      const savedSyllabi = JSON.parse(localStorage.getItem('synapse_admin_syllabi') || 'null')
+      if (savedSyllabi) {
+        setSyllabi(savedSyllabi)
+      }
+    } catch (err) {
+      console.warn('Failed to parse syllabi from localStorage:', err)
     }
   }, [])
 
@@ -136,8 +144,9 @@ export default function Admin({ onBack }) {
           setMockTests(updatedTests)
           localStorage.setItem('synapse_mock_tests', JSON.stringify(updatedTests))
           setShowUploadModal(false)
-        } catch {
-          alert('Invalid JSON file format')
+        } catch (err) {
+          console.error('Failed to parse test upload file:', err)
+          alert('Invalid JSON file format. Please check the file and try again.')
         }
       }
       reader.readAsText(file)
@@ -167,8 +176,9 @@ export default function Admin({ onBack }) {
           localStorage.setItem('synapse_mock_tests', JSON.stringify(updatedTests))
           setShowAnswerKeyModal(false)
           setSelectedTest(null)
-        } catch {
-          alert('Invalid JSON file format')
+        } catch (err) {
+          console.error('Failed to parse answer key file:', err)
+          alert('Invalid JSON file format. Please check the file and try again.')
         }
       }
       reader.readAsText(file)

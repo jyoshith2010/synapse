@@ -47,8 +47,7 @@ export default function Support() {
       // Fallback to mailto on error
       const mailtoLink = `mailto:synapsesupport2505@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`)}`
       window.open(mailtoLink, '_blank')
-      setSubmitStatus('success')
-      setFormData({ name: '', email: '', subject: '', message: '' })
+      setSubmitStatus('fallback')
     } finally {
       setIsSubmitting(false)
     }
@@ -216,6 +215,20 @@ export default function Support() {
                 marginBottom: 16
               }}>
                 ✓ Your support request has been submitted. We'll get back to you soon!
+              </div>
+            )}
+
+            {submitStatus === 'fallback' && (
+              <div style={{
+                padding: 12,
+                borderRadius: 8,
+                background: 'rgba(251,191,36,0.1)',
+                border: '1px solid rgba(251,191,36,0.3)',
+                color: '#fbbf24',
+                fontSize: 13,
+                marginBottom: 16
+              }}>
+                ⚠ Could not send automatically. Your email app should have opened with the message — please send it from there.
               </div>
             )}
 

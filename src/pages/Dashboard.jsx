@@ -67,30 +67,38 @@ export default function Dashboard({ user, onPageChange, backgroundImage: globalB
     // Load widget preferences
     const savedWidgetPrefs = localStorage.getItem('synapse_widget_preferences')
     if (savedWidgetPrefs) {
-      const parsed = JSON.parse(savedWidgetPrefs)
-      // Merge with default preferences to handle new widgets
-      const defaultPrefs = {
-        studyStreak: true,
-        studyHistory: true,
-        quickActions: true,
-        todaysPlan: true,
-        examCountdown: true,
-        weakTopics: true
+      try {
+        const parsed = JSON.parse(savedWidgetPrefs)
+        // Merge with default preferences to handle new widgets
+        const defaultPrefs = {
+          studyStreak: true,
+          studyHistory: true,
+          quickActions: true,
+          todaysPlan: true,
+          examCountdown: true,
+          weakTopics: true
+        }
+        const mergedPrefs = { ...defaultPrefs, ...parsed }
+        setWidgetPreferences(mergedPrefs)
+      } catch (err) {
+        console.warn('Failed to parse widget preferences:', err)
       }
-      const mergedPrefs = { ...defaultPrefs, ...parsed }
-      setWidgetPreferences(mergedPrefs)
     }
     
     // Load widget order
     const savedWidgetOrder = localStorage.getItem('synapse_widget_order')
     if (savedWidgetOrder) {
-      const parsed = JSON.parse(savedWidgetOrder)
-      // Filter out any widgets that no longer exist and add any new widgets
-      const validWidgets = ['studyStreak', 'studyHistory', 'quickActions', 'todaysPlan', 'examCountdown', 'weakTopics']
-      const filteredOrder = parsed.filter(w => validWidgets.includes(w))
-      // Add any missing widgets at the end
-      const missingWidgets = validWidgets.filter(w => !filteredOrder.includes(w))
-      setWidgetOrder([...filteredOrder, ...missingWidgets])
+      try {
+        const parsed = JSON.parse(savedWidgetOrder)
+        // Filter out any widgets that no longer exist and add any new widgets
+        const validWidgets = ['studyStreak', 'studyHistory', 'quickActions', 'todaysPlan', 'examCountdown', 'weakTopics']
+        const filteredOrder = parsed.filter(w => validWidgets.includes(w))
+        // Add any missing widgets at the end
+        const missingWidgets = validWidgets.filter(w => !filteredOrder.includes(w))
+        setWidgetOrder([...filteredOrder, ...missingWidgets])
+      } catch (err) {
+        console.warn('Failed to parse widget order:', err)
+      }
     }
     
     // Load background image
