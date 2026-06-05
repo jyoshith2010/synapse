@@ -1,18 +1,20 @@
 import { useState, useEffect, useRef } from 'react'
+import DOMPurify from 'dompurify'
 import { synapseChat, synapseFlashcards, synapseSummarize, formatSynapseError } from '../lib/ai/synapseAi'
 import { quickScan } from '../lib/ocr/tesseract'
 import { getWeakTopics, getExams, getTasks } from '../lib/storage'
 
-// Simple markdown parser for bold text
+// Simple markdown parser for bold text — output is sanitized via DOMPurify
 function parseMarkdown(text) {
-  if (!text) return text
-  return text
+  if (!text) return ''
+  const html = text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
     .replace(/### (.*?)(\n|$)/g, '<h3 style="font-size: 16px; font-weight: 700; margin: 12px 0 8px 0; color: var(--txt);">$1</h3>')
     .replace(/## (.*?)(\n|$)/g, '<h2 style="font-size: 18px; font-weight: 700; margin: 14px 0 10px 0; color: var(--txt);">$1</h2>')
     .replace(/- (.*?)(\n|$)/g, '<li style="margin: 4px 0; margin-left: 20px;">$1</li>')
     .replace(/\n/g, '<br />')
+  return DOMPurify.sanitize(html)
 }
 
 const WELCOME =

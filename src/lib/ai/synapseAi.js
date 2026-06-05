@@ -19,7 +19,6 @@ Core Principles:
  */
 async function callGroqAPI(prompt, systemInstruction = SYNAPSE_IDENTITY) {
   const apiKey = import.meta.env.VITE_GROQ_API_KEY
-  console.log('Groq API Key found:', !!apiKey, 'Length:', apiKey?.length || 0)
   if (!apiKey) {
     throw new Error('API key not configured')
   }
@@ -50,7 +49,6 @@ async function callGroqAPI(prompt, systemInstruction = SYNAPSE_IDENTITY) {
   }
 
   const data = await response.json()
-  console.log('Response received')
   return data.choices?.[0]?.message?.content || 'No response from AI'
 }
 

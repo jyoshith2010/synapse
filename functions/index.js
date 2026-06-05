@@ -13,8 +13,12 @@ async function getGeminiKey() {
     // Try to get from secret (Blaze plan)
     return geminiKeySecret.value()
   } catch (e) {
-    // Fallback to environment variable for testing on free tier
-    return process.env.GEMINI_API_KEY || 'AIzaSyBXpLPr3mH8Cis1veNlsr5ihY0tIANfcME'
+    // Fallback to environment variable (key must be set via env or Firebase Secrets)
+    const envKey = process.env.GEMINI_API_KEY
+    if (!envKey) {
+      throw new Error('GEMINI_API_KEY is not configured. Set it via: firebase functions:secrets:set GEMINI_API_KEY')
+    }
+    return envKey
   }
 }
 
@@ -193,7 +197,7 @@ function toGeminiHistory(messages = []) {
 
 exports.synapseAi = onCall(
   {
-    cors: true,
+    cors: ['https://synapse-742010.web.app', 'https://synapse-742010.firebaseapp.com'],
     maxInstances: 20,
     secrets: [geminiKeySecret],
   },
@@ -208,6 +212,21 @@ exports.synapseAi = onCall(
       }
 
       const data = request.data || {}
+
+      // Input length validation
+      const MAX_MESSAGE_LENGTH = 20000
+      if (data.message && data.message.length > MAX_MESSAGE_LENGTH) {
+        throw new HttpsError(
+          'invalid-argument',
+          `Message too long. Maximum ${MAX_MESSAGE_LENGTH} characters allowed.`
+        )
+      }
+      if (data.text && data.text.length > MAX_MESSAGE_LENGTH) {
+        throw new HttpsError(
+          'invalid-argument',
+          `Text too long. Maximum ${MAX_MESSAGE_LENGTH} characters allowed.`
+        )
+      }
 
       const task = data.task || 'chat'
 
@@ -280,7 +299,7 @@ exports.synapseAi = onCall(
 
       throw new HttpsError(
         'internal',
-        err.message || 'Synapse AI failed.'
+        'Synapse AI encountered an error. Please try again.'
       )
     }
   }
