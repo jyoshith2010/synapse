@@ -47,16 +47,26 @@ export async function getAiConfig() {
     try {
       const raw = localStorage.getItem(AI_CONFIG_KEY)
       return raw ? JSON.parse(raw) : null
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse AI config from localStorage:', err)
       return null
     }
   })
 }
 
 export async function saveAiConfig(config) {
-  localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(config))
+  try {
+    localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(config))
+  } catch (err) {
+    console.error('Failed to save AI config to localStorage:', err)
+    throw err
+  }
   cache.delete('ai_config')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving AI config:', err)
+    )
+  }
 }
 
 /** Preferred provider when nothing saved yet (Gemini). */
@@ -69,16 +79,26 @@ export function getNotes() {
     try {
       const raw = localStorage.getItem(NOTES_KEY)
       return raw ? JSON.parse(raw) : []
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse notes from localStorage:', err)
       return []
     }
   })
 }
 
 export function saveNotes(notes) {
-  localStorage.setItem(NOTES_KEY, JSON.stringify(notes))
+  try {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes))
+  } catch (err) {
+    console.error('Failed to save notes to localStorage:', err)
+    throw err
+  }
   cache.delete('notes')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving notes:', err)
+    )
+  }
 }
 
 export function getTasks() {
@@ -86,16 +106,26 @@ export function getTasks() {
     try {
       const raw = localStorage.getItem(TASKS_KEY)
       return raw ? JSON.parse(raw) : []
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse tasks from localStorage:', err)
       return []
     }
   })
 }
 
 export function saveTasks(tasks) {
-  localStorage.setItem(TASKS_KEY, JSON.stringify(tasks))
+  try {
+    localStorage.setItem(TASKS_KEY, JSON.stringify(tasks))
+  } catch (err) {
+    console.error('Failed to save tasks to localStorage:', err)
+    throw err
+  }
   cache.delete('tasks')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving tasks:', err)
+    )
+  }
 }
 
 export function getStudySessions() {
@@ -103,30 +133,50 @@ export function getStudySessions() {
     try {
       const raw = localStorage.getItem(STUDY_SESSIONS_KEY)
       return raw ? JSON.parse(raw) : []
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse study sessions from localStorage:', err)
       return []
     }
   })
 }
 
 export function saveStudySessions(sessions) {
-  localStorage.setItem(STUDY_SESSIONS_KEY, JSON.stringify(sessions))
+  try {
+    localStorage.setItem(STUDY_SESSIONS_KEY, JSON.stringify(sessions))
+  } catch (err) {
+    console.error('Failed to save study sessions to localStorage:', err)
+    throw err
+  }
   cache.delete('study_sessions')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving study sessions:', err)
+    )
+  }
 }
 
 export function getExamDate() {
   try {
     const raw = localStorage.getItem(EXAM_DATE_KEY)
     return raw ? JSON.parse(raw) : null
-  } catch {
+  } catch (err) {
+    console.warn('Failed to parse exam date from localStorage:', err)
     return null
   }
 }
 
 export function saveExamDate(examDate) {
-  localStorage.setItem(EXAM_DATE_KEY, JSON.stringify(examDate))
-  if (currentUid) syncToCloud(currentUid)
+  try {
+    localStorage.setItem(EXAM_DATE_KEY, JSON.stringify(examDate))
+  } catch (err) {
+    console.error('Failed to save exam date to localStorage:', err)
+    throw err
+  }
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving exam date:', err)
+    )
+  }
 }
 
 export function getExams() {
@@ -142,16 +192,26 @@ export function getExams() {
         return [{ id: 1, name: data.name || 'Exam', date: data.date }]
       }
       return []
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse exams from localStorage:', err)
       return []
     }
   })
 }
 
 export function saveExams(exams) {
-  localStorage.setItem(EXAM_DATE_KEY, JSON.stringify(exams))
+  try {
+    localStorage.setItem(EXAM_DATE_KEY, JSON.stringify(exams))
+  } catch (err) {
+    console.error('Failed to save exams to localStorage:', err)
+    throw err
+  }
   cache.delete('exams')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving exams:', err)
+    )
+  }
 }
 
 export function getWeakTopics() {
@@ -159,16 +219,26 @@ export function getWeakTopics() {
     try {
       const raw = localStorage.getItem(WEAK_TOPICS_KEY)
       return raw ? JSON.parse(raw) : []
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse weak topics from localStorage:', err)
       return []
     }
   })
 }
 
 export function saveWeakTopics(topics) {
-  localStorage.setItem(WEAK_TOPICS_KEY, JSON.stringify(topics))
+  try {
+    localStorage.setItem(WEAK_TOPICS_KEY, JSON.stringify(topics))
+  } catch (err) {
+    console.error('Failed to save weak topics to localStorage:', err)
+    throw err
+  }
   cache.delete('weak_topics')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving weak topics:', err)
+    )
+  }
 }
 
 export function getFlashcards() {
@@ -176,14 +246,24 @@ export function getFlashcards() {
     try {
       const raw = localStorage.getItem(FLASHCARDS_KEY)
       return raw ? JSON.parse(raw) : []
-    } catch {
+    } catch (err) {
+      console.warn('Failed to parse flashcards from localStorage:', err)
       return []
     }
   })
 }
 
 export function saveFlashcards(cards) {
-  localStorage.setItem(FLASHCARDS_KEY, JSON.stringify(cards))
+  try {
+    localStorage.setItem(FLASHCARDS_KEY, JSON.stringify(cards))
+  } catch (err) {
+    console.error('Failed to save flashcards to localStorage:', err)
+    throw err
+  }
   cache.delete('flashcards')
-  if (currentUid) syncToCloud(currentUid)
+  if (currentUid) {
+    syncToCloud(currentUid).catch((err) =>
+      console.error('Background sync failed after saving flashcards:', err)
+    )
+  }
 }

@@ -119,8 +119,10 @@ export const createOrUpdateUser = async (firebaseUser) => {
         onboarded: false,
       })
     }
+    return { success: true }
   } catch (err) {
     console.error('createOrUpdateUser error:', err)
+    return { success: false, error: err.message }
   }
 }
 
@@ -229,13 +231,19 @@ export const deleteFromRTDB = async (uid, path) => {
 // Listen for real-time changes in RTDB
 export const listenToRTDB = (uid, path, callback) => {
   const dbRef = ref(rtdb, `users/${uid}/${path}`)
-  const unsubscribe = onValue(dbRef, (snapshot) => {
-    if (snapshot.exists()) {
-      callback(snapshot.val())
-    } else {
-      callback(null)
+  const unsubscribe = onValue(
+    dbRef,
+    (snapshot) => {
+      if (snapshot.exists()) {
+        callback(snapshot.val())
+      } else {
+        callback(null)
+      }
+    },
+    (err) => {
+      console.error(`RTDB listener error for ${path}:`, err)
     }
-  })
+  )
   return unsubscribe
 }
 
@@ -259,18 +267,31 @@ export const getUserPreferences = async (uid) => {
   return await getFromRTDB(uid, 'preferences')
 }
 
+function safeJsonParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? JSON.parse(raw) : fallback
+  } catch (err) {
+    console.warn(`Failed to parse localStorage key "${key}":`, err)
+    return fallback
+  }
+}
+
 // Sync all user data from localStorage to RTDB
 export const syncAllDataToRTDB = async (uid) => {
   try {
     const data = {
-      tasks: JSON.parse(localStorage.getItem('synapse_tasks') || '[]'),
-      weakTopics: JSON.parse(localStorage.getItem('synapse_weak_topics') || '[]'),
-      exams: JSON.parse(localStorage.getItem('synapse_exam_date') || '[]'),
-      studySessions: JSON.parse(localStorage.getItem('synapse_study_sessions') || '[]'),
-      notes: JSON.parse(localStorage.getItem('synapse_notes') || '[]'),
+      tasks: safeJsonParse('synapse_tasks', []),
+      weakTopics: safeJsonParse('synapse_weak_topics', []),
+      exams: safeJsonParse('synapse_exam_date', []),
+      studySessions: safeJsonParse('synapse_study_sessions', []),
+      notes: safeJsonParse('synapse_notes', []),
       lastSync: Date.now()
     }
-    await saveToRTDB(uid, 'syncData', data)
+    const result = await saveToRTDB(uid, 'syncData', data)
+    if (!result.success) {
+      return { success: false, error: result.error }
+    }
     return { success: true }
   } catch (err) {
     console.error('Sync error:', err)

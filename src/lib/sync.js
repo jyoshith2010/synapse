@@ -12,7 +12,9 @@ export const initializeSync = (uid) => {
   syncEnabled = true
   
   // Load data from RTDB on initialization
-  loadDataFromCloud(uid)
+  loadDataFromCloud(uid).catch((err) =>
+    console.error('Initial cloud data load failed:', err)
+  )
   
   // Set up real-time listener for changes
   const unsubscribe = listenToRTDB(uid, 'syncData', (data) => {
@@ -43,32 +45,46 @@ export const stopSync = () => {
   currentUid = null
 }
 
+function safeJsonParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? JSON.parse(raw) : fallback
+  } catch (err) {
+    console.warn(`Failed to parse localStorage key "${key}":`, err)
+    return fallback
+  }
+}
+
 // Sync current localStorage data to cloud
 export const syncToCloud = async (uid) => {
   if (!syncEnabled || !uid) return
   
   try {
     const data = {
-      tasks: JSON.parse(localStorage.getItem('synapse_tasks') || '[]'),
-      weakTopics: JSON.parse(localStorage.getItem('synapse_weak_topics') || '[]'),
-      exams: JSON.parse(localStorage.getItem('synapse_exam_date') || '[]'),
-      studySessions: JSON.parse(localStorage.getItem('synapse_study_sessions') || '[]'),
-      notes: JSON.parse(localStorage.getItem('synapse_notes') || '[]'),
-      flashcards: JSON.parse(localStorage.getItem('synapse_flashcards') || '[]'),
-      mockTests: JSON.parse(localStorage.getItem('synapse_mock_tests') || '[]'),
-      adminSyllabi: JSON.parse(localStorage.getItem('synapse_admin_syllabi') || '[]'),
-      widgetPreferences: JSON.parse(localStorage.getItem('synapse_widget_preferences') || '{}'),
-      widgetOrder: JSON.parse(localStorage.getItem('synapse_widget_order') || '[]'),
+      tasks: safeJsonParse('synapse_tasks', []),
+      weakTopics: safeJsonParse('synapse_weak_topics', []),
+      exams: safeJsonParse('synapse_exam_date', []),
+      studySessions: safeJsonParse('synapse_study_sessions', []),
+      notes: safeJsonParse('synapse_notes', []),
+      flashcards: safeJsonParse('synapse_flashcards', []),
+      mockTests: safeJsonParse('synapse_mock_tests', []),
+      adminSyllabi: safeJsonParse('synapse_admin_syllabi', []),
+      widgetPreferences: safeJsonParse('synapse_widget_preferences', {}),
+      widgetOrder: safeJsonParse('synapse_widget_order', []),
       backgroundImage: localStorage.getItem('synapse_background_image') || '',
       accentColor: localStorage.getItem('synapse_accent_color') || '#00ffe0',
       widgetOpacity: parseFloat(localStorage.getItem('synapse_widget_opacity') || '0.88'),
       gridColumns: parseInt(localStorage.getItem('synapse_grid_columns') || '2'),
       widgetSize: localStorage.getItem('synapse_widget_size') || 'medium',
-      aiConfig: JSON.parse(localStorage.getItem('synapse_ai_config') || 'null'),
+      aiConfig: safeJsonParse('synapse_ai_config', null),
       lastSync: Date.now()
     }
     
-    await saveToRTDB(uid, 'syncData', data)
+    const result = await saveToRTDB(uid, 'syncData', data)
+    if (!result.success) {
+      console.error('Sync to cloud failed:', result.error)
+      return
+    }
     localStorage.setItem('synapse_last_sync', data.lastSync.toString())
   } catch (err) {
     console.error('Sync to cloud error:', err)
@@ -113,8 +129,12 @@ const applyCloudData = (data) => {
 
 // Manual sync trigger
 export const triggerSync = async (uid) => {
-  await syncToCloud(uid)
-  await loadDataFromCloud(uid)
+  try {
+    await syncToCloud(uid)
+    await loadDataFromCloud(uid)
+  } catch (err) {
+    console.error('Manual sync trigger failed:', err)
+  }
 }
 
 // Check if sync is enabled

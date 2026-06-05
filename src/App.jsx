@@ -225,7 +225,10 @@ export default function App() {
   }
 
   const handleLogout = async () => {
-    await logOut()
+    const result = await logOut()
+    if (!result.success) {
+      console.error('Logout failed:', result.error)
+    }
     setUser(null)
     navigate('landing')
   }
