@@ -117,6 +117,7 @@ export default function Support() {
               <input
                 type="text"
                 required
+                maxLength={100}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 style={{
@@ -139,6 +140,7 @@ export default function Support() {
               <input
                 type="email"
                 required
+                maxLength={254}
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 style={{
@@ -189,6 +191,7 @@ export default function Support() {
               <textarea
                 required
                 rows={6}
+                maxLength={5000}
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 style={{

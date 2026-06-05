@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 
+// Admin credentials loaded from environment variables — never hardcode secrets in source.
+// Set VITE_ADMIN_ID and VITE_ADMIN_PASSCODE in your .env file.
 const ADMIN_CREDENTIALS = {
-  id: 'admin',
-  passcode: 'synapse2024'
+  id: import.meta.env.VITE_ADMIN_ID || '',
+  passcode: import.meta.env.VITE_ADMIN_PASSCODE || ''
 }
 
 const SUBJECTS = ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'Accountancy', 'Business Studies', 'Economics', 'Statistics', 'Computer Science']
@@ -102,6 +104,10 @@ export default function Admin({ onBack }) {
 
   const handleLogin = (e) => {
     e.preventDefault()
+    if (!ADMIN_CREDENTIALS.id || !ADMIN_CREDENTIALS.passcode) {
+      setError('Admin access is not configured.')
+      return
+    }
     if (adminId === ADMIN_CREDENTIALS.id && passcode === ADMIN_CREDENTIALS.passcode) {
       setAuthenticated(true)
       setError('')
